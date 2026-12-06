@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Anibros Market — Catalogue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1c1915;
+      --muted: #5c564c;
+      --line: #e4ddd3;
+      --paper: #f7f3ec;
+      --card: #fffdf8;
+      --accent: #b23a1a;
+      --accent-2: #1f4d3a;
+      --hold: #8a3b12;
+      --ok: #1f4d3a;
+      --warn: #9a6b12;
+      --shadow: 0 10px 30px rgba(28, 25, 21, 0.08);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--paper); color: var(--ink); font-family: "DM Sans", system-ui, sans-serif; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    img { max-width: 100%; display: block; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+      padding: 12px 20px; background: #fffdf8ee; backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: baseline; gap: 8px; }
+    .brand b { font-family: "Source Serif 4", serif; font-size: 1.25rem; }
+    .brand span { color: var(--muted); font-size: 0.78rem; }
+    .search { flex: 1; min-width: 180px; display: flex; }
+    .search input { width: 100%; border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; background: #fff; }
+    nav.links { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .chip, .btn, .ghost {
+      border: 1px solid var(--line); background: #fff; border-radius: 999px;
+      padding: 8px 12px; cursor: pointer; color: var(--ink);
+    }
+    .btn { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn.danger { background: var(--accent); border-color: var(--accent); }
+    .btn.alt { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
+    .ghost { background: transparent; }
+    .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .badge { background: var(--accent); color: #fff; border-radius: 99px; padding: 1px 7px; font-size: 0.75rem; margin-left: 4px; }
+    .layout { display: grid; grid-template-columns: 250px 1fr; gap: 20px; padding: 20px; max-width: 1280px; margin: 0 auto; }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+    .filters { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; height: fit-content; }
+    .filters h3 { margin: 0 0 10px; font-size: 0.95rem; }
+    .filters label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 4px; }
+    .filters input, .filters select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      overflow: hidden; box-shadow: var(--shadow); cursor: pointer; display: flex; flex-direction: column;
+    }
+    .card img { height: 170px; object-fit: cover; width: 100%; background: #eee8dc; }
+    .card .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .card .cat { font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+    .price { font-weight: 700; }
+    .muted { color: var(--muted); }
+    .stock.ok { color: var(--ok); font-size: 0.8rem; }
+    .stock.out { color: var(--accent); font-size: 0.8rem; }
+    .page { max-width: 1100px; margin: 0 auto; padding: 20px; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .split { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 18px; }
+    @media (max-width: 800px) { .split { grid-template-columns: 1fr; } }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .modal-bg { position: fixed; inset: 0; background: #1c191599; display: flex; justify-content: center; align-items: flex-start; overflow: auto; z-index: 40; padding: 24px 12px; }
+    .modal { background: var(--card); max-width: 920px; width: 100%; border-radius: 18px; overflow: hidden; }
+    .modal-hero { display: grid; grid-template-columns: 1fr 1fr; }
+    @media (max-width: 720px) { .modal-hero { grid-template-columns: 1fr; } }
+    .modal-hero img { width: 100%; height: 320px; object-fit: cover; }
+    .modal .pad { padding: 18px; }
+    .thumbs { display: flex; gap: 8px; margin-top: 8px; }
+    .thumbs img { width: 64px; height: 48px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid transparent; }
+    .thumbs img.on { border-color: var(--ink); }
+    .ai-dock {
+      position: fixed; right: 16px; bottom: 16px; width: min(380px, calc(100vw - 24px));
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; max-height: 70vh; z-index: 30;
+    }
+    .ai-dock.hidden { display: none; }
+    .ai-log { overflow: auto; padding: 10px 12px; flex: 1; min-height: 180px; }
+    .bubble { padding: 8px 10px; border-radius: 12px; margin: 6px 0; max-width: 95%; white-space: pre-wrap; }
+    .bubble.user { background: var(--ink); color: #fff; margin-left: auto; }
+    .bubble.bot { background: #efe8dc; }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field span { font-size: 0.8rem; color: var(--muted); }
+    .field input, .field textarea, .field select { padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; }
+    .notice { padding: 10px 12px; border-radius: 10px; background: #f4e3d4; color: var(--hold); margin: 8px 0; }
+    .notice.ok { background: #dceadf; color: var(--ok); }
+    .notice.err { background: #f6d9d2; color: var(--accent); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+    .kpi { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #fff; }
+    .kpi b { display: block; font-size: 1.2rem; }
+    .kpi span { font-size: 0.75rem; color: var(--muted); }
+    canvas.chart { width: 100%; height: 160px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 28px 12px 40px; }
+    .auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 720px) { .auth-grid { grid-template-columns: 1fr; } }
+    .toolbar { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .progress { height: 8px; background: #eee; border-radius: 99px; overflow: hidden; }
+    .progress > i { display: block; height: 100%; background: var(--accent-2); }
+    .hidden { display: none !important; }
+    .cart-line { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .empty { padding: 40px 10px; text-align: center; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/" id="brandLink">
+      <b>Anibros Market</b>
+      <span>Live catalogue</span>
+    </a>
+    <form class="search" id="searchForm">
+      <input id="q" type="search" placeholder="Search products, specs, categories" />
+    </form>
+    <nav class="links">
+      <button class="ghost" data-nav="catalogue">Catalogue</button>
+      <button class="ghost" data-nav="wishlist">Wishlist <span class="badge hidden" id="wishCount">0</span></button>
+      <button class="ghost" data-nav="cart">Cart <span class="badge hidden" id="cartCount">0</span></button>
+      <button class="ghost" data-nav="orders">Orders</button>
+      <button class="ghost" data-nav="assistant">Assistant</button>
+      <button class="chip" data-nav="seller">Seller</button>
+      <button class="chip" data-nav="admin">Admin</button>
+      <button class="btn" id="authBtn" data-nav="auth">Sign in</button>
+    </nav>
+  </header>
+  <div id="app"></div>
+  <div id="modalRoot"></div>
+  <div class="ai-dock hidden" id="aiDock">
+    <div class="row" style="padding:10px 12px;border-bottom:1px solid var(--line);justify-content:space-between">
+      <strong>Product assistant</strong>
+      <span>
+        <select id="aiProvider">
+          <option value="gemini">Gemini</option>
+          <option value="groq">Groq</option>
+        </select>
+        <button class="ghost" id="aiClose">Close</button>
+      </span>
+    </div>
+    <div class="ai-log" id="aiLog"></div>
+    <form id="aiForm" class="row" style="padding:10px;border-top:1px solid var(--line)">
+      <input id="aiInput" placeholder="Ask about stock, specs, or compare two products" style="flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:10px" />
+      <button class="btn" type="submit">Send</button>
+    </form>
+  </div>
+  <footer>Anibros Design Private Limited — intern assessment marketplace. Catalogue data is live from MongoDB; held sellers and held products are excluded from shopper views.</footer>
+  <script src="./AD_main.js"></script>
+</body>
+</html>
